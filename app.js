@@ -63,7 +63,7 @@ function cacheElements() {
   [
     'loading', 'sheetSelect', 'templateStatus', 'templateFile', 'saveDraftBtn', 'exportBtn',
     'exportBtnBottom', 'messageBox', 'metricProduction', 'metricCut', 'metricRemaining',
-    'metricMarkers', 'showAllSizes', 'resetProductionBtn', 'productionTable', 'reportPaste',
+    'metricMarkers', 'metricProductionNorm', 'showAllSizes', 'resetProductionBtn', 'productionTable', 'reportPaste',
     'applyReportBtn', 'loadReportBtn', 'clearReportBtn', 'reportPreview', 'reportCapacity',
     'planGroupSelect', 'fillPlanFromReportBtn', 'addPlanRowBtn', 'showMorePlanBtn',
     'resetPlanBtn', 'planTable', 'validationSummary', 'resetAllBtn'
@@ -550,6 +550,15 @@ function updateSummaryAndValidation() {
   el.metricRemaining.style.color = remaining < 0 ? '#b42318' : '';
   el.metricMarkers.textContent = formatNumber(state.reportRows.length);
 
+  // CE6 = CE5 / CA7; CE5 = CE4 / 0.9144;
+  // CE4 = SUMIF(BZ12:BZ339, "<>0", CC12:CC339).
+  // Giá trị được tính trực tiếp trên trình duyệt theo dữ liệu người dùng đang nhập.
+  const productionNorm = calculateProductionNorm(state);
+  el.metricProductionNorm.textContent = productionNorm === null ? '—' : formatDecimal(productionNorm, 3);
+  el.metricProductionNorm.title = productionNorm === null
+    ? 'Chưa đủ dữ liệu để tính ô CE6.'
+    : `Giá trị mô phỏng ô CE6: ${productionNorm}`;
+
   const warnings = validateState(state);
   el.validationSummary.innerHTML = warnings.length
     ? warnings.map(item => `<div class="warning">⚠ ${escapeHtml(item)}</div>`).join('')
@@ -578,6 +587,62 @@ function calculateCut(state) {
     }
   }
   return total;
+}
+
+/**
+ * Mô phỏng đúng chuỗi công thức của ô CE6 trong file mẫu:
+ *   CE6 = IF(CA7=0, "", CE5/CA7)
+ *   CE5 = CE4/0.9144
+ *   CE4 = SUMIF(BZ12:BZ339, "<>0", CC12:CC339)
+ *   CC  = (BZ + 0.02) * SỐ_LỚP
+ *   CA7 = tổng (SỐ_LỚP * tổng tỷ lệ size) của nhóm Vải chính.
+ *
+ * Cột trợ giúp CI trong Excel dùng LEFT(Length, 5), vì vậy ở đây cũng chỉ
+ * lấy 5 ký tự đầu của giá trị Length trước khi chuyển sang số.
+ */
+function calculateProductionNorm(state) {
+  const mainGroup = PLAN_GROUPS.find(group => group.id === 'main');
+  if (!mainGroup) return null;
+
+  const lengthByMarker = new Map();
+  for (const record of state.reportRows) {
+    const markerCode = normalizeKey(extractLookupMarkerCode(record[0]));
+    if (!markerCode || lengthByMarker.has(markerCode)) continue;
+    lengthByMarker.set(markerCode, parseExcelMarkerLength(record[3]));
+  }
+
+  let totalCutQuantity = 0; // CA7
+  let totalActualFabricMeters = 0; // CE4
+
+  for (const row of groupRowNumbers(mainGroup)) {
+    const layers = toNumber(state.values.get(`BW${row}`));
+    if (!layers) continue;
+
+    let ratio = 0;
+    for (const col of ALL_SIZE_COLS) ratio += toNumber(state.values.get(`${col}${row}`));
+    totalCutQuantity += layers * ratio;
+
+    const markerCode = normalizeKey(state.values.get(`BU${row}`));
+    const markerLength = lengthByMarker.get(markerCode) ?? 0;
+    if (markerLength !== 0) totalActualFabricMeters += (markerLength + 0.02) * layers;
+  }
+
+  if (totalCutQuantity === 0) return null;
+  return (totalActualFabricMeters / 0.9144) / totalCutQuantity;
+}
+
+function extractLookupMarkerCode(markerName) {
+  const text = String(markerName || '').trim();
+  // Trong file Excel, cột CH lấy RIGHT(Marker Name, 3).
+  return text ? text.slice(-3) : '';
+}
+
+function parseExcelMarkerLength(value) {
+  const firstFiveCharacters = String(value ?? '').trim().slice(0, 5).replace(',', '.');
+  const match = firstFiveCharacters.match(/^-?\d+(?:\.\d+)?/);
+  if (!match) return 0;
+  const number = Number(match[0]);
+  return Number.isFinite(number) ? number : 0;
 }
 
 function validateState(state) {
@@ -990,6 +1055,13 @@ function parseNumber(value) {
 
 function formatNumber(value) {
   return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 }).format(value || 0);
+}
+
+function formatDecimal(value, digits = 3) {
+  return new Intl.NumberFormat('vi-VN', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits
+  }).format(value);
 }
 
 function formatFileSize(bytes) {

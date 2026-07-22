@@ -44,10 +44,13 @@ select:focus, textarea:focus, input:focus { border-color: var(--green-700); box-
 .button--ghost { background: #f0f3f1; color: #4e5f56; }
 .button--large { padding: 13px 20px; }
 .file-button { display: inline-flex; align-items: center; }
-.summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin: 16px 0; }
+.summary-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 14px; margin: 16px 0; }
 .metric { padding: 18px; display: grid; gap: 7px; box-shadow: none; }
 .metric span { color: var(--muted); font-size: 13px; }
 .metric strong { font-size: 28px; color: var(--green-800); }
+.metric small { color: var(--muted); font-size: 11px; font-weight: 700; }
+.metric--highlight { border-color: #a9d5bb; background: linear-gradient(135deg, #f3fbf6, #e8f4ed); }
+.metric--highlight strong { color: #17623f; }
 .section { margin: 16px 0; overflow: hidden; }
 .section summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 18px 20px; cursor: pointer; background: linear-gradient(90deg, #f8fbf9, white); }
 .section summary::-webkit-details-marker { display: none; }
@@ -98,6 +101,10 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 18px
 .loading-screen span { color: var(--muted); font-size: 13px; }
 .spinner { width: 38px; height: 38px; border-radius: 50%; border: 4px solid #d9e6dd; border-top-color: var(--green-700); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 1250px) and (min-width: 1001px) {
+  .summary-grid { grid-template-columns: repeat(3, 1fr); }
+}
 @media (max-width: 1000px) {
   .hero__inner, .toolbar, .export-panel { align-items: stretch; flex-direction: column; }
   .privacy-pill { width: fit-content; }
