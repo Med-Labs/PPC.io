@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Nhập tác nghiệp cắt TNC Long An và xuất lại file Excel giữ nguyên công thức.">
+  <title>Nhập tác nghiệp cắt – TNC Long An</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="loading" class="loading-screen">
+    <div class="spinner"></div>
+    <strong>Đang đọc file Excel mẫu…</strong>
+    <span>Toàn bộ dữ liệu được xử lý ngay trên trình duyệt.</span>
+  </div>
+
+  <header class="hero">
+    <div class="hero__inner">
+      <div>
+        <p class="eyebrow">TNC LONG AN · TÁC NGHIỆP BÀN CẮT</p>
+        <h1>Nhập thông số và xuất Excel tự động</h1>
+        <p class="hero__description">Nhập trực tiếp hoặc copy từ Excel khác. File tải xuống giữ nguyên bố cục, công thức và được thiết lập tính lại khi mở bằng Microsoft Excel.</p>
+      </div>
+      <div class="privacy-pill">🔒 Không gửi dữ liệu lên máy chủ</div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="toolbar card">
+      <div class="field field--wide">
+        <label for="sheetSelect">Mã hàng / sheet cần nhập</label>
+        <select id="sheetSelect" disabled></select>
+      </div>
+      <div class="field">
+        <label>File mẫu</label>
+        <div id="templateStatus" class="status-badge">Đang nạp…</div>
+      </div>
+      <div class="toolbar__actions">
+        <label class="button button--secondary file-button">
+          Nạp file mẫu khác
+          <input id="templateFile" type="file" accept=".xlsx" hidden>
+        </label>
+        <button id="saveDraftBtn" class="button button--secondary" type="button">Lưu tạm</button>
+        <button id="exportBtn" class="button button--primary" type="button" disabled>Xuất file Excel</button>
+      </div>
+    </section>
+
+    <section id="messageBox" class="message hidden" role="status"></section>
+
+    <section class="summary-grid" aria-label="Tóm tắt dữ liệu">
+      <article class="metric card"><span>Tổng sản lượng nhập</span><strong id="metricProduction">0</strong></article>
+      <article class="metric card"><span>Tổng số lượng cắt</span><strong id="metricCut">0</strong></article>
+      <article class="metric card"><span>Còn lại dự kiến</span><strong id="metricRemaining">0</strong></article>
+      <article class="metric card"><span>Số sơ đồ trong report</span><strong id="metricMarkers">0</strong></article>
+    </section>
+
+    <details class="card section" open>
+      <summary>
+        <span><b>1. Sản lượng / PO</b><small>Vùng nhập tương ứng các dòng 2–6 trong Excel</small></span>
+        <span class="summary-hint">Có thể dán nhiều ô từ Excel</span>
+      </summary>
+      <div class="section__body">
+        <div class="section-toolbar">
+          <label class="switch-label"><input id="showAllSizes" type="checkbox"> Hiện toàn bộ cột size trong mẫu</label>
+          <button id="resetProductionBtn" class="button button--ghost" type="button">Khôi phục vùng này</button>
+        </div>
+        <div class="table-wrap"><table id="productionTable" class="data-table"></table></div>
+      </div>
+    </details>
+
+    <details class="card section" open>
+      <summary>
+        <span><b>2. Copy &amp; paste Marker Report</b><small>Marker Name, PlacedSizeQty, Width, Length, Utilization, Total Perimeter và Số bộ</small></span>
+        <span class="summary-hint">Dán nguyên khối từ report</span>
+      </summary>
+      <div class="section__body">
+        <div class="report-layout">
+          <div>
+            <label for="reportPaste" class="textarea-label">Dán dữ liệu tại đây</label>
+            <textarea id="reportPaste" rows="10" spellcheck="false" placeholder="Marker Name&#9;PlacedSizeQty&#9;Width&#9;Length&#9;Utilization&#9;Total Perimeter&#9;Số bộ"></textarea>
+            <div class="button-row">
+              <button id="applyReportBtn" class="button button--primary" type="button">Ghi nhận report</button>
+              <button id="loadReportBtn" class="button button--secondary" type="button">Nạp report đang có</button>
+              <button id="clearReportBtn" class="button button--ghost" type="button">Xóa report</button>
+            </div>
+            <p class="note">Ứng dụng tự bỏ dòng tiêu đề, giữ đúng thứ tự và không ghi đè các dòng phân cách có sẵn trong file mẫu.</p>
+          </div>
+          <div>
+            <div class="preview-title"><b>Xem trước dữ liệu</b><span id="reportCapacity"></span></div>
+            <div class="table-wrap table-wrap--report"><table id="reportPreview" class="data-table data-table--compact"></table></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="card section" open>
+      <summary>
+        <span><b>3. Tỷ lệ sơ đồ và số lớp</b><small>Vùng tỷ lệ, tên sơ đồ và cột SỐ LỚP</small></span>
+        <span class="summary-hint">Có thể dán nhiều ô từ Excel</span>
+      </summary>
+      <div class="section__body">
+        <div class="section-toolbar section-toolbar--wrap">
+          <div class="field field--inline">
+            <label for="planGroupSelect">Nhóm tác nghiệp</label>
+            <select id="planGroupSelect"></select>
+          </div>
+          <button id="fillPlanFromReportBtn" class="button button--secondary" type="button">Tạo danh sách từ report</button>
+          <button id="addPlanRowBtn" class="button button--secondary" type="button">Thêm dòng trống</button>
+          <button id="showMorePlanBtn" class="button button--ghost" type="button">Hiện thêm 10 dòng</button>
+          <button id="resetPlanBtn" class="button button--ghost" type="button">Khôi phục nhóm này</button>
+        </div>
+        <div id="validationSummary" class="validation-summary"></div>
+        <div class="table-wrap"><table id="planTable" class="data-table"></table></div>
+      </div>
+    </details>
+
+    <section class="card export-panel">
+      <div>
+        <h2>Sẵn sàng xuất file</h2>
+        <p>File tải xuống vẫn có đầy đủ 6 sheet, giữ nguyên công thức, định dạng và biểu mẫu in. Các sheet đã chỉnh sửa sẽ được ghi nhận cùng lúc.</p>
+      </div>
+      <div class="export-panel__actions">
+        <button id="resetAllBtn" class="button button--ghost" type="button">Khôi phục toàn bộ mẫu</button>
+        <button id="exportBtnBottom" class="button button--primary button--large" type="button" disabled>Tải xuống Excel đã nhập</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>Phiên bản GitHub Pages · xử lý cục bộ bằng JavaScript và JSZip</footer>
+
+  <script src="vendor/jszip.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
