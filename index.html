@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Nhập tác nghiệp cắt TNC Long An và xuất lại file Excel giữ nguyên công thức.">
-  <title>Nhập tác nghiệp cắt – TNC Long An</title>
+  <meta name="description" content="Nhập Báo cáo định mức và xuất excel.">
+  <title>Nhập thông số kỹ thuật định mức</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,18 +17,20 @@
   <header class="hero">
     <div class="hero__inner">
       <div>
-        <p class="eyebrow">TNC LONG AN · TÁC NGHIỆP BÀN CẮT</p>
-        <h1>Nhập thông số và xuất Excel tự động</h1>
-        <p class="hero__description">Nhập trực tiếp hoặc copy từ Excel khác. File tải xuống giữ nguyên bố cục, công thức và được thiết lập tính lại khi mở bằng Microsoft Excel.</p>
+        <p class="eyebrow">Công ty Phong Phú - Bộ Phận Kỹ Thuật </p>
+        <h1>Công cụ tạo báo cáo Excel tự động</h1>
+        <p class="hero__description">Hệ thống này được CN Dương Kim Thủy triển khai.
+          Chỉ áp dụng đối với các công ty thuộc tập đoàn Phong phú.
+          Anh chị nhập trực tiếp hoặc copy từ Excel khác. </p>
       </div>
-      <div class="privacy-pill">🔒 Không gửi dữ liệu lên máy chủ</div>
+      <div class="privacy-pill">🔒 Dữ liệu này được bảo mật</div>
     </div>
   </header>
 
   <main class="page">
     <section class="toolbar card">
       <div class="field field--wide">
-        <label for="sheetSelect">Mã hàng / sheet cần nhập</label>
+        <label for="sheetSelect">Mã hàng </label>
         <select id="sheetSelect" disabled></select>
       </div>
       <div class="field">
@@ -37,7 +39,7 @@
       </div>
       <div class="toolbar__actions">
         <label class="button button--secondary file-button">
-          Nạp file mẫu khác
+          Import file mẫu khác
           <input id="templateFile" type="file" accept=".xlsx" hidden>
         </label>
         <button id="saveDraftBtn" class="button button--secondary" type="button">Lưu tạm</button>
@@ -117,7 +119,7 @@
     <section class="card export-panel">
       <div>
         <h2>Sẵn sàng xuất file</h2>
-        <p>File tải xuống vẫn có đầy đủ 6 sheet, giữ nguyên công thức, định dạng và biểu mẫu in. Các sheet đã chỉnh sửa sẽ được ghi nhận cùng lúc.</p>
+        <p>File tải xuống sẽ bao gồm công thức, định dạng và biểu mẫu in. Nếu có thắc mắc xin vui lòng liên hệ chuyên viên kỹ thuật Dương Thị Kim Thủy.</p>
       </div>
       <div class="export-panel__actions">
         <button id="resetAllBtn" class="button button--ghost" type="button">Khôi phục toàn bộ mẫu</button>
